@@ -175,3 +175,19 @@ footer {
 .table-container {
     overflow-x: auto;
 }
+
+.danger-link {
+    background-color: #9f2f2f;
+}
+
+.danger-link:hover {
+    background-color: #7d2020;
+}
+
+.danger-button {
+    background-color: #9f2f2f;
+}
+
+.danger-button:hover {
+    background-color: #7d2020;
+}
