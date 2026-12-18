@@ -1,6 +1,8 @@
 from django.shortcuts import get_object_or_404, redirect, render
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.decorators import login_required, permission_required
 # Create your views here.
+
 from django.http import HttpResponse
 
 from .forms import BookForm, AuthorForm
@@ -48,6 +50,7 @@ def book_list(request):
         books = books.filter(
             available=False,
         )
+        
 
     context = {
         "books": books,
@@ -108,7 +111,7 @@ def author_detail(request, author_id):
         "biblioteka/author_detail.html",
         context,
     )
-
+@login_required
 def book_add(request):
 
     if request.method == "POST":
@@ -136,6 +139,7 @@ def book_add(request):
         "biblioteka/book_form.html",
         context,
     )
+@login_required
 def author_add(request):
 
     if request.method == "POST":
@@ -163,7 +167,7 @@ def author_add(request):
         "biblioteka/author_form.html",
         context,
     )
-
+@login_required
 def book_edit(request, book_id):
     book = get_object_or_404(
         Book,
@@ -199,7 +203,7 @@ def book_edit(request, book_id):
         "biblioteka/book_form.html",
         context,
     )
-
+@login_required
 def book_delete(request, book_id):
     book = get_object_or_404(
         Book,
@@ -222,7 +226,7 @@ def book_delete(request, book_id):
         "biblioteka/book_confirm_delete.html",
         context,
     )
-
+@login_required
 def author_edit(request, author_id):
     author = get_object_or_404(
         Author,
@@ -258,7 +262,7 @@ def author_edit(request, author_id):
         "biblioteka/author_form.html",
         context,
     )
-
+@login_required
 def author_delete(request, author_id):
     author = get_object_or_404(
         Author,
@@ -279,5 +283,34 @@ def author_delete(request, author_id):
     return render(
         request,
         "biblioteka/author_confirm_delete.html",
+        context,
+    )
+
+@login_required
+@permission_required("auth.add_user", raise_exception=True)
+def register(request):
+
+    if request.method == "POST":
+        form = UserCreationForm(
+            request.POST,
+        )
+
+        if form.is_valid():
+            form.save()
+
+            return redirect(
+                "home",
+            )
+
+    else:
+        form = UserCreationForm()
+
+    context = {
+        "form": form,
+    }
+
+    return render(
+        request,
+        "registration/register.html",
         context,
     )
